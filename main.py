@@ -66,9 +66,49 @@ def filter_by_category(category):
     for row in rows:
         print(row)
 
+
+def delete_expense(expense_id):
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute(
+        "DELETE FROM expenses WHERE id = ?",
+        (expense_id,)
+    )
+    conn.commit()
+    deleted_count = cursor.rowcount
+    conn.close()
+
+    if deleted_count > 0:
+        print(f"ID {expense_id} olan harcama silindi. ")
+    else:
+        print(f"ID {expense_id} bulunamadı.")
+
+def update_expense(expense_id, title, amount, category):
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute(
+        "UPDATE expenses SET title = ?, amount = ?, category = ? WHERE id = ?",
+        (title, amount, category, expense_id)
+    )
+    conn.commit()
+    update_count = cursor.rowcount
+    conn.close()
+
+    if update_count >0:
+        print(f"ID {expense_id} olan harcama güncellendi.")
+    else:
+        print(f"ID {expense_id} bulunamadı.")
+
+
+
 init_db()
 # add_expense("Öğle Yemeği", 120, "Yemek")
 # add_expense("Kahve", 65, "İçecek")
+#delete_expense(99)
+#update_expense(2, "Kahve", 70, "İçecek")
+#add_expense("Su", 10, "İçecek")
+#delete_expense(3)
 get_all_expenses() 
 calculate_total()
 filter_by_category("İçecek")
+
