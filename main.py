@@ -3,6 +3,7 @@ import sqlite3
 def get_connection():
     return sqlite3.connect("expenses.db")
 
+
 def init_db():
     conn = get_connection()
     cursor = conn.cursor()
@@ -17,6 +18,7 @@ def init_db():
     conn.commit()
     conn.close()
 
+
 def add_expense(title, amount, category):
     conn = get_connection()
     cursor = conn.cursor()
@@ -27,6 +29,7 @@ def add_expense(title, amount, category):
     conn.commit()
     conn.close()
     print(f"Veritabanına eklendi: {title} - {amount} TL ({category})")
+
 
 def get_all_expenses():
     conn = get_connection()
@@ -39,7 +42,33 @@ def get_all_expenses():
     for row in rows:
         print(row)
 
+
+def calculate_total():
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute("SELECT SUM(amount) FROM expenses")
+    result = cursor.fetchone()
+    conn.close()
+    total = result[0] or 0
+    print(f"Toplam harcama: {total} TL")
+
+
+def filter_by_category(category):
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute(
+        "SELECT id, title, amount, category FROM expenses WHERE category = ?",
+        (category,)
+    )
+    rows = cursor.fetchall()
+    conn.close()
+    print(f"'{category}' kategorisindeki harcamalar:")
+    for row in rows:
+        print(row)
+
 init_db()
-#add_expense("Öğle Yemeği", 120, "Yemek")
-#add_expense("Kahve", 65, "İçecek")
+# add_expense("Öğle Yemeği", 120, "Yemek")
+# add_expense("Kahve", 65, "İçecek")
 get_all_expenses() 
+calculate_total()
+filter_by_category("İçecek")
