@@ -1,35 +1,45 @@
-expenses = []
+import sqlite3
+
+def get_connection():
+    return sqlite3.connect("expenses.db")
+
+def init_db():
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS expenses (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            title TEXT NOT NULL,
+            amount REAL NOT NULL,
+            category TEXT NOT NULL
+        )
+    """)
+    conn.commit()
+    conn.close()
 
 def add_expense(title, amount, category):
-    expense = {
-        "title": title,
-        "amount": amount,
-        "category": category
-    }
-    expenses.append(expense)
-    print(f"Harcama eklendi: {title} - {amount} TL ({category})")
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute(
+        "INSERT INTO expenses (title, amount, category) VALUES (?, ?, ?)",
+        (title, amount, category)
+    )
+    conn.commit()
+    conn.close()
+    print(f"Veritabanına eklendi: {title} - {amount} TL ({category})")
 
-add_expense("Öğle Yemeği", 120, "Yemek")
-add_expense("Kahve", 65, "İçecek")
+def get_all_expenses():
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute("SELECT id, title, amount, category FROM expenses")
+    rows = cursor.fetchall()
+    conn.close()
 
-print("Kayıtlı Tüm Harcamalar:")
-print(expenses)
+    print("Veritabanındaki kayıtlar: ")
+    for row in rows:
+        print(row)
 
-
-def calculate_total():
-    total = 0
-    for expense in expenses:
-        total += expense["amount"]
-
-    print(f"Toplam harcama: {total} TL ")
-
-calculate_total()
-
-def filter_by_category(target_category):
-    total = 0
-    for expense in expenses:
-        if expense["category"] == target_category:
-            total += expense["amount"]
-    print(f"{target_category}-{total}TL")
-
-filter_by_category("İçecek")
+init_db()
+#add_expense("Öğle Yemeği", 120, "Yemek")
+#add_expense("Kahve", 65, "İçecek")
+get_all_expenses() 
